@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudShot // Fast & Minimal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff007a; --secondary: #00f0ff; --bg: #0d0d12; --card-bg: rgba(255, 255, 255, 0.05); }
+        * { box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); background-image: radial-gradient(circle at 10% 20%, rgba(255, 0, 122, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 20%); display: flex; justify-content: center; align-items: center; min-height: 100vh; color: white; overflow: hidden; }
+        .container { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 30px; width: 90%; max-width: 420px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .logo { font-size: 32px; font-weight: 700; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .drop-area { border: 2px dashed rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 40px 20px; cursor: pointer; margin-bottom: 25px; transition: 0.3s; }
+        .drop-area:hover { border-color: var(--secondary); background: rgba(0, 240, 255, 0.05); }
+        .btn-upload { width: 100%; background: white; color: black; border: none; padding: 16px; border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-upload:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        .result-box { margin-top: 30px; background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 15px; display: none; }
+        #resultUrl { width:100%; background:transparent; border:none; color:var(--secondary); text-align:center; font-size: 14px; margin-bottom: 10px; outline: none; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">CLOUDSHOT_</div>
+        <p style="font-size: 14px; color: #aaa; margin-bottom: 25px;">Fastest way to host your pixels.</p>
+        <div class="drop-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <p id="preview-text">Tap to select pic</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+        <button class="btn-upload" id="uploadBtn" onclick="uploadAction()">SEND IT 🚀</button>
+        <div class="result-box" id="resultArea">
+            <input type="text" id="resultUrl" readonly>
+            <p id="copyHint" onclick="copyAction()" style="cursor:pointer; font-size:12px; color: #aaa; text-decoration:underline;">Click to Copy Link 🔥</p>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'e68ae182ad52bc415e11e8dc63f33347';
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        fileInput.onchange = () => { 
+            if(fileInput.files.length) {
+                document.getElementById('preview-text').innerText = fileInput.files[0].name;
+                document.getElementById('preview-text').style.color = "#00f0ff";
+            } 
+        };
+
+        async function uploadAction() {
+            if(!fileInput.files.length) return alert("Pilih foto dulu!");
+            uploadBtn.innerText = "VIBING...";
+            uploadBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+
+            try {
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, { method: "POST", body: formData });
+                const data = await res.json();
+                if(data.success) {
+                    document.getElementById('resultArea').style.display = 'block';
+                    document.getElementById('resultUrl').value = data.data.url;
+                    uploadBtn.innerText = "W FOR THE WIN!";
+                    uploadBtn.style.background = "#00f0ff";
+                }
+            } catch (err) { alert("Error!"); uploadBtn.innerText = "SEND IT 🚀"; uploadBtn.disabled = false; }
+        }
+
+        function copyAction() {
+            const copyText = document.getElementById("resultUrl");
+            copyText.select();
+            document.execCommand("copy");
+            document.getElementById('copyHint').innerText = "COPIED! ✅";
+            setTimeout(() => { document.getElementById('copyHint').innerText = "Click to Copy Link 🔥"; }, 2000);
+        }
+    </script>
+</body>
+          </html>
+  
